@@ -1,0 +1,2450 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>谁配上桌？ · 创投圈嘉豪模拟器</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #211d1b;
+  --red: #ef412e;
+  --gold: #ffcf40;
+  --paper: #fff9e9;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    bold 16px "Microsoft YaHei",
+    sans-serif;
+  background:
+    radial-gradient(#d7bd8c80 1px, transparent 1.4px) 0 0/7px 7px,
+    #f6e7c6;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+main {
+  width: min(94vw, 880px);
+  padding: 12px 0 max(18px, env(safe-area-inset-bottom));
+}
+header,
+.hud,
+.actions,
+.meta {
+  display: flex;
+  align-items: center;
+}
+header {
+  gap: 16px;
+  margin: 0 3px 13px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(29px, 5vw, 48px);
+  letter-spacing: 0;
+  transform: skew(-9deg) rotate(-3deg);
+  -webkit-text-stroke: 0.018em;
+  text-shadow: 2px 3px #ffbe20;
+  line-height: 1.36;
+}
+h1 i {
+  color: var(--red);
+  font-style: normal;
+}
+.sub {
+  background: var(--ink);
+  color: #fff5db;
+  transform: rotate(-2deg);
+  padding: 5px 11px;
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+button {
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: inherit;
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:enabled {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+button:disabled {
+  cursor: default;
+}
+button svg {
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#sound {
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--paper);
+  height: 44px;
+  width: 44px;
+  box-shadow: 0 2px;
+  font-size: 17px;
+}
+#sound[aria-pressed="true"] .waves,
+#sound[aria-pressed="false"] .mute {
+  display: none;
+}
+.frame,
+.talk {
+  border: 3px solid;
+  border-radius: 18px;
+  box-shadow: 3px 4px var(--ink);
+  background: var(--paper);
+  position: relative;
+}
+.frame {
+  overflow: hidden;
+}
+.hud {
+  padding: 12px 0;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  border-bottom: 3px solid;
+  background: var(--paper);
+}
+.hud > div {
+  flex: 1;
+  line-height: 1.1;
+}
+.hud > div + div {
+  border-left: 2px dashed #bcad94;
+}
+.hud small {
+  font-size: 15px;
+  display: block;
+  margin-bottom: 5px;
+}
+.hud b {
+  font-size: 27px;
+  font-weight: 1000;
+  display: inline-block;
+}
+#rate {
+  color: #da3424;
+  font: 1000 32px/0.95 Arial;
+  -webkit-text-stroke: 1px;
+}
+#votes {
+  font: 900 16px Arial;
+  margin-left: 8px;
+  background: #ffe18b;
+  border-radius: 6px;
+  padding: 3px 6px;
+  vertical-align: 4px;
+}
+#cash {
+  color: #087558;
+}
+.stage {
+  position: relative;
+  height: clamp(310px, 46svh, 460px);
+  overflow: hidden;
+  background: #ffe8b9;
+}
+#room {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: #231e1c;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+text {
+  stroke: none;
+  fill: var(--ink);
+}
+.talk {
+  margin-top: 16px;
+  padding: 15px 24px 18px;
+  background: #fffdf3;
+}
+.meta {
+  justify-content: space-between;
+  font-size: 15px;
+}
+#who {
+  background: var(--gold);
+  border: 2px solid;
+  transform: rotate(-1deg);
+  padding: 3px 12px;
+  border-radius: 7px;
+}
+#turn {
+  color: #756451;
+  letter-spacing: 1px;
+}
+p {
+  font-size: clamp(18px, 2.2vw, 22px);
+  margin: 9px 0 0;
+  line-height: 1.55;
+  min-height: 1.55em;
+}
+.actions {
+  gap: 16px;
+  margin-top: 16px;
+}
+.actions button {
+  flex: 1;
+  height: clamp(58px, 8.6svh, 80px);
+  font-size: clamp(20px, 3vw, 28px);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38em;
+  color: white;
+  text-shadow: 1px 2px #0005;
+  box-shadow:
+    inset 0 3px #ffffff45,
+    inset 0 -5px #0002,
+    2px 5px var(--ink);
+  border-color: var(--ink);
+  background: #098669;
+}
+#kick {
+  background: var(--red);
+}
+#again {
+  background: var(--gold);
+  color: var(--ink);
+  text-shadow: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (hover: hover) {
+  button:hover:enabled {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 680px) {
+  main {
+    width: 95vw;
+  }
+  header {
+    gap: 6px;
+  }
+  .sub {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 4px 6px;
+  }
+  .hud {
+    padding: 12px 0;
+  }
+  .hud small {
+    font-size: 12px;
+  }
+  .hud b {
+    font-size: 20px;
+  }
+  #rate {
+    font-size: 23px;
+  }
+  #votes {
+    font-size: 13px;
+    padding: 2px 4px;
+    vertical-align: 2px;
+    margin-left: 4px;
+  }
+  .stage {
+    height: min(81vw, 41svh);
+  }
+  .talk {
+    padding: 14px 15px;
+    min-height: 142px;
+  }
+  .meta {
+    font-size: 14px;
+  }
+  p {
+    font-size: 18px;
+  }
+  .actions {
+    gap: 9px;
+  }
+  .actions button {
+    font-size: clamp(16px, 4.8vw, 22px);
+    gap: 4px;
+    padding: 0;
+  }
+}
+@media (max-height: 740px) and (min-width: 681px) {
+  header {
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  .hud {
+    padding: 7px 0;
+  }
+  .stage {
+    height: 42svh;
+  }
+  .talk {
+    padding: 9px 18px;
+  }
+  p {
+    font-size: 18px;
+  }
+}
+.actor,
+.halo,
+.leg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.halo,
+.call,
+.check {
+  display: none;
+}
+.active .halo,
+.active .call,
+.kept .check {
+  display: inline;
+}
+.shake {
+  animation: shake 0.3s;
+}
+@keyframes shake {
+  25% {
+    transform: translate(-6px, 3px);
+  }
+  50% {
+    transform: translate(6px, -3px);
+  }
+  75% {
+    transform: translate(-3px, 2px);
+  }
+}
+.pop {
+  animation: pop 0.48s;
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.45) rotate(-6deg);
+  }
+}
+#flash {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  background: #fff6d9;
+  border: 4px solid currentColor;
+  color: #cf2d19;
+  padding: 7px 14px;
+  font-size: clamp(22px, 4vw, 36px);
+  white-space: nowrap;
+  box-shadow: 4px 5px var(--ink);
+  animation: slam 0.26s;
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2) rotate(10deg);
+  }
+}
+#flash.paid {
+  color: #007652;
+}
+#flash.win {
+  background: var(--gold);
+  color: var(--ink);
+  font-size: clamp(34px, 7vw, 70px);
+}
+#confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#confetti i {
+  position: absolute;
+  width: 10px;
+  height: 17px;
+  top: -22px;
+  animation: fall 2s linear forwards;
+}
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 540px) rotate(670deg);
+  }
+}
+.walk {
+  animation: walk 1.5s infinite alternate;
+}
+.walk .leg {
+  animation: step 0.28s infinite alternate;
+  transform-origin: top;
+}
+.walk .leg:last-child {
+  animation-direction: alternate-reverse;
+}
+@keyframes walk {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(17px);
+  }
+}
+@keyframes step {
+  from {
+    transform: rotate(32deg);
+  }
+  to {
+    transform: rotate(-32deg);
+  }
+}
+@media (max-width: 680px) and (max-height: 700px) {
+  .stage {
+    height: 36svh;
+  }
+  .talk {
+    min-height: 134px;
+    padding: 11px 12px;
+  }
+  p {
+    font-size: 17px;
+  }
+}
+@media (max-width: 355px) {
+  .sub {
+    font-size: 10px;
+  }
+  h1 {
+    font-size: 25px;
+  }
+  .hud small {
+    font-size: 11px;
+  }
+  .hud b {
+    font-size: 17px;
+  }
+}
+@media (min-width: 681px) and (max-width: 845px) {
+  p {
+    font-size: 17px;
+  }
+}
+
+#reset {
+  margin-left: auto;
+  background: var(--paper);
+  border-radius: 13px;
+  height: 44px;
+  font-size: 15px;
+}
+#sound {
+  margin-left: 0;
+}
+.stage {
+  height: clamp(290px, 44svh, 455px);
+}
+.actions {
+  gap: 10px;
+}
+.actions button {
+  font-size: clamp(17px, 2.35vw, 24px);
+  padding: 0 5px;
+  line-height: 1.2;
+}
+.actions .pitch {
+  background: #734caa;
+}
+.actions .task {
+  background: #295aa4;
+}
+.actions .next {
+  background: #ffcd39;
+  color: var(--ink);
+  text-shadow: none;
+}
+.actions #kick {
+  flex: 0.9;
+}
+#kick.long {
+  flex: 1.6;
+}
+#detail {
+  display: block;
+  font-size: 15px;
+  color: #78502e;
+  margin-top: 4px;
+}
+#detail:empty {
+  display: none;
+}
+.talk {
+  min-height: 128px;
+  padding: 12px 18px;
+}
+p {
+  font-size: clamp(17px, 2vw, 20px);
+  margin-top: 6px;
+}
+@media (max-width: 680px) {
+  header {
+    gap: 5px;
+  }
+  h1 {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+  .sub {
+    letter-spacing: 0;
+    font-size: 11px;
+    padding: 4px;
+  }
+  #reset {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .stage {
+    height: min(72vw, 39svh);
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions button {
+    font-size: clamp(15px, 4.25vw, 20px);
+    min-width: 0;
+    padding: 0 3px;
+  }
+  .talk {
+    min-height: 157px;
+    padding: 11px 12px;
+  }
+  #turn,
+  .meta,
+  #detail {
+    font-size: 13px;
+  }
+  #votes {
+    font-size: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .talk {
+    min-height: 136px;
+    padding: 9px 12px;
+    margin-top: 10px;
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.38;
+  }
+  .actions {
+    margin-top: 11px;
+  }
+  .stage {
+    height: 36svh;
+  }
+}
+@media (max-width: 355px) {
+  .sub {
+    display: none;
+  }
+}
+
+#tray {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.meal {
+  animation: hint 1.7s infinite;
+}
+@keyframes hint {
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+    filter: drop-shadow(0 0 5px gold);
+  }
+}
+#desk.pushed {
+  transform: translateX(-1600px);
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.9, 0.4);
+}
+#desk.back {
+  transition: transform 0.55s ease-out;
+}
+#extras .chair {
+  animation: toss 0.86s ease-in forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes toss {
+  from {
+    transform: translateY(130px);
+  }
+  to {
+    transform: translate(340px, -420px) rotate(420deg);
+  }
+}
+#flash.owner {
+  font-size: clamp(18px, 4vw, 32px);
+  top: 25%;
+  background: #ffcd39;
+}
+#turn {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+#who {
+  padding: 3px 7px;
+}
+#choices #kick.long {
+  flex: 1.65;
+}
+@media (max-width: 410px) {
+  #turn {
+    font-size: 12px;
+  }
+  .meta {
+    font-size: 13px;
+  }
+  #choices button {
+    font-size: 15px;
+  }
+  #choices #kick {
+    flex: 1;
+  }
+}
+@media (max-width: 355px) {
+  #turn {
+    font-size: 11px;
+  }
+  #who {
+    font-size: 12px;
+  }
+}
+
+body {
+  background:
+    radial-gradient(#b8854240 1px, transparent 1.3px) 0 0/6px 6px,
+    radial-gradient(ellipse, #fff9e9, #f4dfb7);
+  user-select: none;
+}
+main {
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+header {
+  gap: 9px;
+}
+header button {
+  min-width: 44px;
+  flex-shrink: 0;
+}
+#motion {
+  height: 44px;
+  background: #fff9e9;
+  font-size: 14px;
+  border-radius: 13px;
+  box-shadow: 0 2px;
+}
+#motion[aria-pressed="true"],
+#sound[aria-pressed="true"] {
+  background: #ffd142;
+}
+#reset {
+  box-shadow: 0 2px;
+}
+.hud > div:first-child {
+  flex: 1.18;
+}
+#votes {
+  display: inline-block;
+}
+#choices {
+  min-height: clamp(58px, 8.6svh, 80px);
+}
+#choices button {
+  position: relative;
+  overflow: hidden;
+}
+#choices button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(#fff3 1px, transparent 1.6px) 0 0/5px 5px;
+  mask-image: linear-gradient(120deg, #000, transparent 33%);
+}
+#choices button:disabled {
+  filter: saturate(0.6);
+}
+#choices #kick {
+  background: #ed3926;
+  flex: 0 0 32%;
+}
+#choices #kick:only-child {
+  flex: 1;
+}
+#choices #kick.long {
+  flex: 1.55;
+}
+#choices #kick:only-child {
+  flex: 1;
+}
+#choices svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+}
+.talk::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: var(--tail, 50%);
+  width: 15px;
+  height: 15px;
+  transform: rotate(45deg);
+  background: #fffdf3;
+  border: solid var(--ink);
+  border-width: 3px 0 0 3px;
+}
+#who {
+  max-width: 67%;
+}
+.stage {
+  height: clamp(300px, 45svh, 465px);
+}
+#room .active .actor {
+  transform-origin: 50% 85%;
+  animation: lean 1.8s ease-in-out infinite;
+}
+@keyframes lean {
+  0%,
+  100% {
+    transform: translateY(3px) rotate(var(--lean)) scale(1.09);
+  }
+  50% {
+    transform: translateY(-1px) rotate(var(--lean)) scale(1.13);
+  }
+}
+.active .halo {
+  stroke: white;
+  stroke-width: 6;
+}
+.flying .actor {
+  animation: launch 0.79s both;
+  transform-origin: 50% 75%;
+}
+@keyframes launch {
+  0% {
+    transform: scale(1.1);
+  }
+  19% {
+    transform: translateY(8px) rotate(var(--tilt)) scale(1.09, 0.94);
+  }
+  28% {
+    transform: translateY(12px) rotate(var(--tilt)) scale(1.15, 0.85);
+  }
+  56% {
+    transform: translate(var(--arc), -90px) rotate(var(--roll)) scale(1.24);
+  }
+  100% {
+    transform: translate(var(--end), -680px) rotate(var(--spin)) scale(0.62);
+  }
+}
+.flying .panic {
+  display: block;
+}
+.panic {
+  display: none;
+}
+#flash {
+  pointer-events: none;
+}
+#flash.void {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #27211b;
+  top: 47%;
+  font-size: clamp(18px, 3.3vw, 31px);
+}
+.void s {
+  display: inline-block;
+  background: #fff9e6;
+  border: 2px solid;
+  padding: 6px 14px 6px 9px;
+  box-shadow: 3px 4px #211d1b;
+}
+.void strong {
+  display: inline-block;
+  background: #fff8eced;
+  color: #d32a18;
+  transform: rotate(14deg);
+  border: 4px double;
+  padding: 4px 7px;
+  font-size: 1.22em;
+  margin-left: -8px;
+  letter-spacing: 2px;
+}
+#flash.paid {
+  top: 18%;
+  font-size: clamp(16px, 2.3vw, 24px);
+}
+#burst {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 7deg,
+    #fffc 0 1deg,
+    transparent 1.4deg 8deg,
+    #ffd83e 8deg 8.5deg,
+    transparent 9deg 14deg
+  );
+  mask-image: radial-gradient(ellipse, transparent 39%, #000 95%);
+  animation: hit 0.45s both;
+  pointer-events: none;
+}
+@keyframes hit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  23% {
+    opacity: 1;
+    transform: scale(0.98);
+  }
+}
+.note {
+  position: fixed;
+  background: #a6eb95;
+  color: #155837;
+  border: 2px solid;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #f7ffdb;
+  width: 46px;
+  line-height: 26px;
+  text-align: center;
+  z-index: 9;
+  pointer-events: none;
+  animation: deposit 0.48s ease-in forwards;
+  opacity: 0;
+}
+@keyframes deposit {
+  0% {
+    transform: rotate(-22deg);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(var(--bend), -60px) rotate(16deg);
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(0.4);
+    opacity: 0;
+  }
+}
+.dj .starBody {
+  animation: beat 0.48s infinite alternate;
+  transform-origin: 0 50px;
+}
+@keyframes beat {
+  to {
+    transform: translateY(5px) rotate(-6deg);
+  }
+}
+.handL,
+.handR,
+.specs,
+.headset {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dj .handL,
+.dj .handR {
+  animation: scratch 0.39s ease-in-out infinite alternate;
+}
+.dj .handR {
+  animation-delay: -0.39s;
+}
+@keyframes scratch {
+  to {
+    transform: translate(9px, -14px) rotate(28deg);
+  }
+}
+.adjust .specs {
+  animation: flick 0.52s;
+}
+.adjust .handR {
+  animation: push 0.52s;
+}
+@keyframes flick {
+  35% {
+    transform: translateY(6px) rotate(-8deg);
+  }
+  65% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes push {
+  40%,
+  65% {
+    transform: translate(-2px, -43px);
+  }
+}
+#star.up .headset {
+  animation: pop 0.44s;
+}
+#star.up #heroTitle {
+  animation: shine 0.8s;
+}
+@keyframes shine {
+  40% {
+    fill: white;
+  }
+}
+#bot.power {
+  animation: power 0.52s;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@keyframes power {
+  40% {
+    scale: 1.12;
+    filter: drop-shadow(0 0 7px gold);
+  }
+}
+@media (max-width: 680px) {
+  main {
+    width: 94vw;
+  }
+  header {
+    gap: 6px;
+    position: relative;
+    margin: 0 1px 14px;
+  }
+  h1 {
+    font-size: clamp(26px, 7.7vw, 37px);
+    line-height: 1.1;
+    padding-bottom: 17px;
+  }
+  .sub {
+    display: block;
+    position: absolute;
+    bottom: -3px;
+    left: 2px;
+    padding: 1px 7px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+  #motion {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .stage {
+    height: min(87vw, 43svh);
+  }
+  .hud {
+    padding: 14px 0;
+  }
+  .hud b {
+    font-size: 21px;
+  }
+  #rate {
+    font-size: 26px;
+  }
+  #choices {
+    gap: 8px;
+  }
+  #choices button {
+    font-size: clamp(15px, 4.1vw, 20px);
+    height: clamp(68px, 10svh, 88px);
+    flex-direction: column;
+    gap: 5px;
+  }
+  #choices button svg {
+    height: 23px;
+    width: 23px;
+  }
+  .talk {
+    min-height: 155px;
+  }
+  p {
+    font-size: 18px;
+  }
+  #detail {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 740px) {
+  .stage {
+    height: 39svh;
+  }
+  .talk {
+    min-height: 117px;
+    padding: 8px 12px;
+    margin-top: 12px;
+  }
+  p {
+    font-size: 16px;
+    line-height: 1.4;
+    margin-top: 5px;
+  }
+  #detail {
+    margin-top: 3px;
+    font-size: 13px;
+  }
+  .hud {
+    padding: 9px 0;
+  }
+  header {
+    margin-bottom: 10px;
+  }
+  #choices {
+    margin-top: 11px;
+  }
+  #choices button {
+    height: 62px;
+    gap: 3px;
+  }
+  #choices button svg {
+    height: 19px;
+  }
+}
+@media (max-width: 370px) {
+  header {
+    gap: 4px;
+  }
+  #motion {
+    padding: 0 4px;
+  }
+  #choices {
+    gap: 5px;
+  }
+  #choices button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 340px) {
+  .sub {
+    display: none;
+  }
+  h1 {
+    padding: 0;
+    font-size: 23px;
+  }
+  #motion {
+    width: 44px;
+  }
+}
+.reduce *,
+.reduce *::before {
+  animation: none !important;
+  transition: none !important;
+}
+.reduce .flying,
+.reduce #extras,
+.reduce #burst,
+.reduce .note,
+.reduce #confetti {
+  display: none;
+}
+.reduce #room .active .actor {
+  transform: scale(1.08);
+}
+#rate.pop {
+  animation: rateHit 0.45s;
+  transform-origin: right center;
+}
+@keyframes rateHit {
+  45% {
+    transform: scale(1.18) rotate(-4deg);
+    color: #ff6515;
+  }
+}
+#votes.pop {
+  animation: voteHit 0.46s;
+}
+@keyframes voteHit {
+  45% {
+    transform: translateY(-4px);
+    background: #ffc520;
+  }
+}
+#cash.pop {
+  animation: rateHit 0.45s;
+  transform-origin: center;
+}
+#progress.pop {
+  animation: voteHit 0.45s;
+}
+#flash.void {
+  top: 35%;
+}
+#flash.void strong {
+  background: #fff7e8;
+}
+#choices #kick.long {
+  min-width: 48%;
+}
+#trim {
+  display: none;
+}
+#room.tall #trim {
+  display: inline;
+}
+
+#card {
+  padding: 0;
+  border: none;
+  background: none;
+  max-width: 96vw;
+  max-height: 99dvh;
+  color: #fff;
+  overflow: auto;
+}
+#card::backdrop {
+  background: #171511ef;
+}
+#poster {
+  display: block;
+  width: min(91vw, 51svh, 550px);
+  height: auto;
+  margin: auto;
+  user-select: auto;
+  -webkit-touch-callout: default;
+}
+#card .actions {
+  margin: 9px 3px 12px;
+  gap: 10px;
+}
+#card button {
+  height: 50px;
+  font-size: 17px;
+}
+#card #save {
+  background: #ffce39;
+  color: var(--ink);
+  text-shadow: none;
+}
+#cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#cardTop button {
+  height: 44px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: white;
+}
+#help {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+}
+#flash.finale {
+  font-size: clamp(25px, 4.2vw, 43px);
+  background: var(--accent);
+  color: #211d1b;
+  top: 34%;
+}
+#flash.finale small {
+  display: block;
+  font-size: 0.48em;
+  text-align: center;
+}
+#flash.chat {
+  color: #174637;
+  background: #eaffdc;
+  text-align: center;
+  font-size: clamp(18px, 3vw, 30px);
+  line-height: 1.55;
+}
+#flash.chat small {
+  font-size: 0.68em;
+  display: block;
+}
+#flash.sheet {
+  background: white;
+  font-size: clamp(16px, 2.6vw, 27px);
+  color: #342326;
+}
+#flash.sheet small {
+  display: block;
+  font-size: 0.8em;
+}
+#room.exitBot #bot {
+  translate: 950px 0;
+  transition: translate 1.65s linear;
+}
+#room.rejected #seat9 {
+  translate: 0 400px;
+  rotate: 20deg;
+  transform-origin: 326px 277px;
+  transition:
+    translate 0.68s ease-in,
+    rotate 0.68s;
+}
+#room.rave #desk {
+  filter: drop-shadow(0 0 12px #a72dfa);
+}
+.lid {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: shut 0.27s ease-in forwards;
+}
+@keyframes shut {
+  to {
+    transform: scaleY(0.07);
+  }
+}
+.reduce .lid {
+  transform: scaleY(0.07);
+}
+#saveReport {
+  background: #ffcf40;
+  color: #201b18;
+  text-shadow: none;
+}
+#choices #again {
+  background: #08795b;
+  color: white;
+}
+#choices #saveReport,
+#choices #again {
+  min-width: 0;
+  font-size: clamp(16px, 3vw, 25px);
+}
+/* 短屏优先保留选项和触控区域，给战报底部留出安全区。 */
+@media (max-height: 600px) and (max-width: 410px) {
+  main {
+    padding-top: max(5px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  header {
+    margin-bottom: 7px;
+  }
+  .hud {
+    padding: 6px 0;
+  }
+  .talk {
+    padding: 7px 10px;
+    min-height: 110px;
+  }
+  p {
+    font-size: 15px;
+  }
+  #choices {
+    margin-top: 9px;
+  }
+  #choices button {
+    height: 56px;
+  }
+}
+#poster {
+  width: min(91vw, calc((100svh - 150px - env(safe-area-inset-bottom)) / 1.5), 550px);
+}
+#card {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (max-width: 355px) {
+  #cardTop,
+  #help {
+    font-size: 12px;
+  }
+}
+</style>
+<main>
+<header><h1>谁配上桌<i>？</i></h1><span class="sub">创投圈嘉豪模拟器</span>
+<button id="reset">重开</button><button title="切换减少动效" id="motion" aria-pressed="false">减少动效</button><button id="sound" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path class="waves" d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/><path class="mute" d="M16 9L22 15M22 9L16 15"/></svg></button></header>
+<section class="frame">
+<div class="hud" aria-live="polite">
+<div><small>千亿估值支持率</small><b id="rate"></b><span id="votes"></span></div>
+<div><small>实际到账</small><b id="cash"></b></div>
+<div><small>产品进度</small><b id="progress"></b></div>
+</div>
+<div class="stage">
+<svg id="room" viewBox="-4 -12 568 383" role="group" aria-label="本质哥与投资人的机器人融资圆桌">
+<defs>
+<radialGradient id="felt"><stop stop-color="#349b79"/><stop offset="1" stop-color="#11634f"/></radialGradient>
+<linearGradient id="lens" x2="0.4" y2="1"><stop stop-color="#5d4b77"/><stop offset="1" stop-color="#100f1a"/></linearGradient>
+<pattern id="wood" width="92" height="32" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="92" height="32" stroke="#bf805e" stroke-width="2" fill="#e6ab73"/><path d="M10 7h35m18 16h22" stroke="#d79460" stroke-width="2"/></pattern>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle r="1" cx="2" cy="2" stroke="none" fill="#16382f" opacity=".24"/></pattern>
+<g id="window"><rect width="177" height="201" fill="#fff6da"/><rect x="8" y="8" width="161" height="184" fill="#94d8ed"/><path d="M9 100Q22 74 45 84Q53 40 98 66Q120 49 168 77V134H9" fill="white" stroke="none"/><path d="M9 192V144H40V125H74V160H103V99H147V143H168V192" fill="#70adbb" stroke="none"/><path d="M9 151L97 8H125L9 189M28 191L144 8H155L40 191" stroke="none" fill="#fff9"/><path d="M85 8V192M8 108H169" stroke-width="7"/><rect x="-6" y="194" width="188" height="12" fill="#ffe4aa"/></g>
+<g id="plant" fill="#4c9362"><path d="M0 0Q-65 -17 -60 -75Q-20 -72 0 0Q-32 -95 5 -111Q28 -80 10 -21Q32 -90 59 -75Q63 -20 0 0"/><path d="M0 0L-42 -52M0 0L4 -83M0 0L43 -54" fill="none"/><path fill="#e57846" d="M-35 -6H35L26 47H-24Z"/><rect x="-40" y="-11" width="80" height="15" rx="4" fill="#ffa45e"/></g>
+</defs>
+<rect x="-800" y="-400" width="2200" height="680" fill="#ffe6ad"/>
+<rect x="-800" y="143" width="2200" height="87" fill="#90b3a0"/>
+<rect x="-800" y="217" width="2200" height="600" fill="url(#wood)"/>
+<use href="#window" x="-117" y="-25"/><use href="#window" x="500" y="-25"/>
+<rect x="81" y="-110" width="398" height="251" fill="#bc7449"/><rect x="89" y="-100" width="382" height="232" fill="#27594e"/>
+<path stroke="#fffa" fill="none" stroke-width="2" d="M108 39l8 -15 9 15 13 3 -12 7 2 14 -12 -8 -13 7 4 -14 -9 -7Z M414 34l30 -10m-23 21 30 -9M412 53l22 -4"/>
+<rect x="156" y="-103" width="248" height="193" fill="#fff9e5"/>
+<rect x="148" y="86" width="264" height="9" rx="3" fill="#e6cfab"/>
+<text x="172" y="24" font-size="16">自我估值</text><text id="value" x="244" y="25" font-size="22" style="stroke:#211d1b;stroke-width:.6"></text>
+<path fill="none" stroke="#e44027" stroke-width="5" d="M339 28L355 14 364 23 388 -2M374 -2H388V12"/>
+<g id="trim" stroke-width="2.5">
+<path d="M107 -30H143M417 -30H452M115 -38L126 -23 136 -38" stroke="#fcffe3" fill="none"/>
+<rect x="145" y="-57" width="269" height="13" rx="5" fill="#e5d4ae"/>
+<path d="M174 -14H379" stroke="#cab798" stroke-dasharray="4 5"/>
+<text x="280" y="-23" font-size="18" text-anchor="middle" letter-spacing="4">人形机器人路演</text>
+<g transform="translate(475 373) rotate(13)" fill="#fff9df">
+<path d="M-41 2L9 -9 35 38 -22 42Z"/><path d="M-35 -8H18L34 30H-23Z"/><path d="M-23 1H10M-20 8H7M-17 15H-5" stroke="#b7936f"/>
+</g>
+<path d="M-16 396Q68 415 56 385T117 370" fill="none" stroke-width="5"/><path fill="#ffdc55" d="M102 357L128 363 125 380 97 374Z"/><path d="M130 367l10 2M129 375l9 2"/>
+</g>
+<use href="#plant" x="-33" y="210"/><use href="#plant" x="596" y="210"/>
+<ellipse cx="280" cy="280" rx="235" ry="60" fill="#783916" stroke="none" opacity=".32"/>
+<g id="rear"></g><g id="desk">
+<ellipse cx="280" cy="230" rx="206" ry="96" fill="#8f5036" stroke-width="5"/>
+<ellipse cx="280" cy="218" rx="206" ry="96" fill="#efb76c" stroke-width="4"/>
+<ellipse cx="280" cy="218" rx="196" ry="87" fill="url(#felt)"/>
+<ellipse cx="280" cy="218" rx="195" ry="86" fill="url(#dots)"/>
+<ellipse cx="280" cy="218" rx="176" ry="73" fill="none" stroke="#90d5a2" stroke-width="2"/>
+
+<g id="tray" transform="translate(176 198)" role="button" aria-label="点击餐盘" tabindex="0">
+<rect x="-46" y="-45" width="92" height="90" fill="transparent" stroke="none"/>
+<g class="meal">
+<rect x="-41" y="-25" width="82" height="50" rx="9" fill="#bdcace" stroke="#fff7a1" stroke-width="6"/>
+<rect x="-41" y="-25" width="82" height="50" rx="9" fill="#bdcace"/>
+<rect x="-35" y="-19" width="33" height="38" rx="7" fill="#fff9e3"/>
+<circle cx="-18" r="9" fill="#ffbe2e" stroke="none"/>
+<rect x="4" y="-18" width="30" height="16" rx="5" fill="#7fbe54"/>
+<rect x="4" y="3" width="30" height="15" rx="5" fill="#ef7641"/>
+<path d="M23 -12l-4 14 11 10 2 -7 9 8 4 -6 -9 -7 7 -2Z" fill="white" stroke-width="2"/>
+</g></g>
+<g transform="translate(355 184)"><ellipse cy="16" rx="21" ry="7" fill="#165445" stroke="none"/><path fill="#fff5da" d="M10 -5Q32 -11 22 3L10 10M-14 -10L-10 14Q0 20 11 14L15 -10Z"/><ellipse cy="-10" rx="14" ry="5" fill="#814931"/></g>
+<g transform="translate(265 223)" id="bot"></g>
+</g><g id="empty"></g><g id="front"></g><g id="extras"></g>
+<g id="aunt" visibility="hidden" transform="translate(395 189)">
+<path d="M-40 47Q-38 -14 0 -12Q40 -8 40 47" fill="#e06346"/>
+<path d="M-21 6L-15 21H13L22 6V48H-22Z" fill="#fff2cd"/>
+<path d="M-29 22L-75 9" stroke-width="20"/><path d="M-29 22L-75 9" stroke="#e06346" stroke-width="14"/>
+<circle cx="-79" cy="7" r="11" fill="#ffcc90"/>
+<rect x="-36" y="-57" width="72" height="72" rx="31" fill="#ffce9d"/>
+<path d="M-37 -26Q-49 -50 -31 -57Q-48 -75 -23 -79Q-7 -97 9 -81Q43 -87 37 -60Q48 -46 34 -24L19 -45Q-1 -32 -37 -26" fill="white"/>
+<path d="M-26 -19h13M5 -19h13M-12 -2h16" fill="none" stroke-width="5"/>
+<text x="0" y="42" text-anchor="middle" font-size="16">食堂</text></g>
+</svg>
+<div id="burst" hidden></div><div id="flash" hidden></div><div id="confetti"></div>
+</div></section>
+<section class="talk" aria-live="polite"><div class="meta"><span id="who"></span><span id="turn"></span></div><p id="line"></p><span id="detail"></span></section>
+<div class="actions" id="choices"></div>
+</main>
+<dialog id="card" aria-label="个人创业战报">
+<div id="cardTop"><span id="found"></span><button id="closeCard">返回结局 ×</button></div>
+<img id="poster" alt="个人创业战报">
+<div class="actions"><button id="save">保存战报</button><button id="newTable">再开一桌</button></div>
+<span id="help">可长按图片保存，或点击保存战报下载 PNG</span>
+</dialog>
+<script>
+// --- story.js ---
+const $ = (id) => document.getElementById(id);
+
+const acts = ["Ⅰ 钱送上门", "Ⅱ 反向面试", "Ⅲ 全票冲刺"];
+const guests = [
+  "小步资本 · 钱总",
+  "工程师 · 小王",
+  "财务 · 周叔",
+  "落地投资 · 胡总",
+  "游戏校友 · 阿游",
+  "远见基金 · 陈总",
+  "战略顾问 · 阿齐",
+  "采购 · 田姐",
+  "终审资本 · 高总",
+].map((name, i) => ({ name, offer: [500, 0, 0, 0, 0, 100, 0, 0, 0][i] }));
+function loadPrefs() {
+  try {
+    return JSON.parse(localStorage.getItem("table5") || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+const prefs = loadPrefs(),
+  discovered = new Set(Array.isArray(prefs.found) ? prefs.found : []);
+function persist() {
+  try {
+    localStorage.setItem("table5", JSON.stringify({ muted, found: [...discovered] }));
+  } catch {}
+}
+const lifts = [100, 300, 1000, 3000, 5000, 6000, 8000];
+
+// 剧本。选项编号连接台词、效果和回信。
+const lines = {
+  money: "我愿意先投 500 万试试。至于千亿估值，能先让机器人走两步吗？",
+  legs: "老板，机器人缺俩膝盖。最后十分钟，装腿还是改演示稿？",
+  month: "账我算了三遍。照这个花法，公司还能撑几个月？",
+  ready: "站得住了？走过来，我追投 300 万。别让小王扶。",
+  slides: "腿还没装？我把 300 万收回去。你放幻灯片吧。",
+  games: "学姐说句实话，游戏行业暂时不投。我们做的是动作游戏。",
+  askBoss: "样机还不能走。我能批 100 万，您还想找谁谈？",
+  fund: "我能签 100 万。要见合伙人，得有它自己走路的视频。",
+  fan: "您说得对！我先把这句记下来。对了，您刚才说什么来着？",
+  customer: "我采购送餐机器人。它怎么从东川路走到交大东门？",
+  vision: "你说机器人无需走路。那它怎么从东川路走到交大东门？",
+  order: "东川路到交大东门，样机跑完全程。试用款 200 万，签不签？",
+  last: "我投 {n} 万。最后问一句，千亿估值，除了你还有谁签字？",
+  years: "你把月改成了年。我投 {n} 万，到底是今天到账还是明年？",
+  autograph: "我投 {n} 万。签名照我看了，背面怎么是空白合同？",
+  network: "你说人脉到头了。那这 {n} 万，要不要我往回转？",
+};
+const encore = {
+  money: "又见面了。500 万还在，今天能让机器人自己上桌吗？",
+  legs: "我带了两副膝盖。一副给样机，一副留着求您别改稿。",
+  month: "我带了两本账。一本给您看，一本给税务看。",
+  games: "校友群让我先问一句，这把开友伤吗？我们还是暂时不投。",
+  fan: "我带了笔。您说哪句，我就把哪句设成群公告。",
+};
+const copy = {
+  bank: ["收下500万", "钱收了。插电！别拔投影仪那根！"],
+  small: ["限时拉老板", "五百万？格局小了。五分钟内，把老板拉进群。"],
+  legs: ["先装膝盖", "还剩两颗螺丝。好消息，它站住了。"],
+  vision: ["先给它加愿景", "机器人无需走路。我们要让世界向它走来。"],
+  years: ["横轴改成年", "这下能撑三年了。下一页。"],
+  budget: ["核对现金流", "账上有 {cash}。把估值那一栏从可用余额里删了。"],
+  show: ["演示收300万", "它走了三步。胡总跑了两步，赶着来打款。"],
+  boss: ["三分钟拉老板", "先别打钱。三分钟内，把你老板拉进群。"],
+  ppt: ["播放 PPT", "按一下右箭头，它就从第一页走到了第二页。"],
+  patch: ["借动作捕捉", "学姐借了套动捕。补好膝盖，胡总的车也上高速了。"],
+  play: ["发布抢先体验", "先卖走路的资格。走路功能，下个版本更新。"],
+  test: ["再走两步", "学姐把手柄拔了。样机还在走。"],
+  hundred: ["收下100万", "备注写战略合作。别写维修费。"],
+  intro: ["限时拉合伙人", "两分钟内拉进群。视频我现场拍。"],
+  essence: ["本质是我", "谁都能造机器人。只有我能决定谁配上桌。"],
+  demo: ["展示样机", "给你遥控器。今天第一次有人拿到控制权。"],
+  keep: ["识货，留下", "小王，拿空白合同来。翻到背面，我签个名。"],
+  order: ["收下200万", "交付方式填好了，四个字：自行前往。"],
+  route: ["让东门过来", "地图缩小两指。看，已经挨上了。"],
+  contact: ["一分钟拉老板", "请你老板进群。我给他留个位置。"],
+  pass: ["钱不够本质", "只要不收，融资的想象空间就是无限的。"],
+  deal: ["收下{n}万", "今天到账。备注别写粉丝打赏。"],
+};
+const retorts = {
+  bank: "钱总：它亮了。你屏幕黑了。",
+  vision: "小王：那我把轮子也退了。",
+  years: "周叔：好，那我月薪也改成年薪？",
+  budget: "周叔：总算有一栏能拿去发工资了。",
+  ppt: "胡总：走得很好。能倒着走吗？",
+  play: "阿游：我们管这个叫画饼。我是做美术的。",
+  test: "阿游：这段能不能授权我做通关动画？",
+  hundred: "陈总：已经转了。银行自动归到维修费了。",
+  route: "田姐：行，运费也给你缩没了。",
+  deal: "高总：我签的是打款单，别裁成赞成票。",
+};
+const exits = [
+  "你先走两步。",
+  "膝盖可以没有，骨气必须有。",
+  "账上少一个人，能多撑几个月？",
+  "下一位，格局大一点。",
+  "动作游戏？给你们看看物理引擎。",
+  "审批权限不够，弹射权限我有。",
+  "这句也记下来。",
+  "不送了。东门见。",
+  "现在，还有谁反对？",
+];
+const effects = {
+  take: ["bank", "show", "hundred", "order", "deal"],
+  task: ["small", "boss", "intro", "contact"],
+  fix: ["legs", "patch"],
+  pitch: ["vision", "years", "ppt", "play", "essence", "route", "pass"],
+  demo: ["demo", "test"],
+  audit: ["budget"],
+  keep: ["keep"],
+};
+const actionType = Object.fromEntries(
+  Object.entries(effects).flatMap(([type, keys]) => keys.map((k) => [k, type])),
+);
+const replies = {
+  small: (g) =>
+    g.repaired ? "老板看完修腿视频，问能不能直接投小王。" : "老板问，刚才那 500 万，是嫌少还是嫌真？",
+  boss: () => "我就是老板。",
+  intro: (g) =>
+    g.level === 3
+      ? "合伙人看完视频，给最后一笔投资加了 400 万额度。"
+      : "合伙人问，为什么地板在动，机器人没动？",
+  contact: (g) =>
+    g.level === 3
+      ? "老板问机器人周一能不能入职。你是不是必须跟着来？"
+      : "老板加了小王。你的好友申请还在排队。",
+};
+const did = (k) => game.history.some((h) => h.key === k);
+function scene(i) {
+  const g = game,
+    walk = g.level === 3;
+  return [
+    ["money", 500, "bank", "small"],
+    ["legs", 0, "legs", "vision"],
+    ["month", 0, "budget", "years"],
+    g.repaired ? ["ready", 300, "show", "boss"] : ["slides", 0, "ppt"],
+    ["games", 0, walk ? "test" : g.repaired ? "demo" : "patch", "play"],
+    [g.repaired ? "fund" : "askBoss", 100, "hundred", g.repaired ? "intro" : "boss"],
+    ["fan", 0, "essence", "demo"],
+    walk
+      ? ["order", 200, "order", "contact"]
+      : [did("vision") ? "vision" : "customer", 0, "route", "contact"],
+    [
+      g.snub ? "network" : did("keep") ? "autograph" : did("years") ? "years" : "last",
+      100 + (walk ? 400 : 0) + (g.referral ? 400 : 0),
+      "pass",
+      "deal",
+    ],
+  ][i];
+}
+function option(key, n) {
+  const [label, line] = copy[key];
+  return {
+    key,
+    type: actionType[key],
+    label: label.replace("{n}", n),
+    line: line.replace("{cash}", money(game.cash)),
+    yes: ["years", "essence"].includes(key),
+    demo: key === "show",
+  };
+}
+const stages = ["未通电", "已亮灯", "站起来了", "迈出第一步"];
+const money = (n) => (n ? n + " 万" : "0 元");
+let game;
+function report() {
+  const seated = game.people.filter((p) => p.present);
+  const yes = seated.filter((p) => p.support).length;
+  return {
+    rate: Math.round((yes / seated.length) * 100),
+    votes: yes + "/" + seated.length,
+    count: seated.length,
+    cash: game.cash,
+    lost: game.lost,
+    product: stages[game.level],
+  };
+}
+
+// --- art.js ---
+function person(id, { x, y, color, offer }) {
+  const i = id === 9 ? 3 : [0, 1, 2, 0, 1, 2, 0, 1, 2][id];
+  const hero = i === 3,
+    flip = x > 280 ? -1 : 1;
+  const hair = [
+    '<path fill="#342b28" d="M-43 6Q-59 -21 -40 -36L-51 -43 -29 -44Q-20 -65 3 -49Q35 -58 45 -31L50 -9 39 2 33 -22Q6 -11 -16 -25L-30 -12 -33 6Z"/>',
+    '<path fill="#472927" d="M-44 20Q-61 -42 -17 -50Q44 -63 47 -10L39 16 32 -8Q15 -12 2 -32Q-6 -15 -32 -8L-35 16Z"/>',
+    '<path fill="#e7e2d7" d="M-42 10Q-55 -33 -30 -29L-31 5ZM32 4L30 -29Q54 -31 42 9Z"/><path d="M-5 -40Q-17 -58 -27 -47M0 -40Q6 -55 13 -49" fill="none"/>',
+    '<path fill="#282527" d="M-39 6L-54 -16 -43 -16 -54 -38 -32 -32 -34 -54 -14 -45 4 -63 8 -49 39 -55 32 -42 53 -30 44 -17 49 -12 36 5 31 -18 17 -12 20 -25 -9 -14 -6 -25 -30 -15Z"/>',
+  ];
+  const eyes = [
+    '<g fill="#fffbea"><rect x="-32" y="-8" width="30" height="23" rx="7"/><rect x="5" y="-8" width="30" height="23" rx="7"/></g><path d="M-2 0H5M-35 -13L-19 -18M15 -15L30 -12"/>',
+    '<path d="M-27 -13L-13 -15M13 -16L27 -13M-23 1l-5 -3M18 1l-5 -3"/>',
+    '<g fill="#fffbea"><circle cx="-17" cy="4" r="14"/><circle cx="20" cy="4" r="14"/></g><path d="M-3 1H6M-28 -13L-12 -17M14 -17L28 -13"/>',
+    '<path fill="#191923" d="M-39 -9H-4L-6 9Q-19 24 -34 9ZM4 -9H39L34 9Q18 24 6 9ZM-4 -4H4"/><path stroke="white" d="M-23 -5L-31 4M-14 -5L-26 8M26 -5L16 6"/>',
+  ];
+  return `<g id="seat${id}" transform="translate(${x} ${y}) scale(.68)" style="--dx:${flip * -620}px;--spin:${flip * 410}deg">
+ <g class="actor" style="--lean:${flip * 5}deg;--tilt:${-flip * 26}deg;--roll:${flip * 74}deg;--arc:${flip * 175}px;--end:${flip * 420}px">
+ <path class="halo" fill="#ffdc35" stroke="#fff5b2" stroke-width="5" d="M-65 50L-77 12 -64 4 -75 -29 -56 -32 -52 -63 -28 -56 -11 -76 9 -60 38 -71 41 -49 68 -44 61 -20 79 -3 61 14 72 50 51 50 38 73 -39 75Z"/>
+ <g transform="scale(${flip} 1)" stroke-width="3.8">
+ <rect x="-62" y="1" width="96" height="91" rx="18" fill="#553835"/><rect x="-55" y="7" width="83" height="78" rx="14" fill="#aa6145"/>
+ ${i === 1 ? '<rect x="-49" y="-41" width="96" height="98" rx="42" fill="#472927"/><circle cx="-28" cy="-40" r="20" fill="#472927"/>' : ""}
+ <path fill="${color}" d="M-47 84Q-52 27 -12 25H15Q50 27 50 84Z"/>
+ ${hero ? '<path fill="#f7a725" d="M-6 53Q-60 45 -40 20L31 16Q68 39 -6 53Z"/><path d="M-14 50v17M8 50v17" stroke="white"/>' : '<path d="M-22 30L0 74 23 30" fill="white"/><path d="M-7 38L0 52 -6 62 0 74 7 61 2 52 9 38" fill="#e9533f"/><path d="M-27 39L-32 52 -21 53 -23 61 -8 73M28 39L32 52 21 53 23 61 9 73" fill="none"/>'}
+ <g fill="#ffcf9e"><circle cx="-40" cy="7" r="10"/><circle cx="40" cy="7" r="10"/><rect x="-41" y="-41" width="82" height="80" rx="34"/></g>
+ ${hair[i].replaceAll("#342b28", id === 3 ? "#83442e" : id === 6 ? "#45405c" : "#342b28")}
+ ${
+   {
+     1: '<path d="M-45 -22Q-43 -59 0 -59Q40 -59 45 -22Z M-48 -22H49V-13H-48Z" fill="#ffbe21"/><path d="M-6 -53V-31H6V-53" fill="#ffda65"/>',
+     4: '<path d="M-40 -14Q0 -57 40 -14" fill="none" stroke="#ffad33" stroke-width="8"/>',
+     5: '<path d="M-44 -24Q-39 -58 7 -49Q46 -52 44 -26Z" fill="#483958"/><path d="M-49 -26H50V-18H-49Z" fill="#936dbb"/>',
+     6: '<path d="M-43 -21Q-39 -60 2 -58Q42 -58 43 -21Z" fill="#dc6688"/><path d="M-14 -22H58L52 -13H-24Z" fill="#ffadcb"/>',
+     7: '<g fill="none" stroke="#364354"><circle cx="-18" cy="4" r="15"/><circle cx="20" cy="4" r="15"/><path d="M-3 2H5"/></g>',
+     8: '<path d="M-42 -17Q-47 -51 -20 -45L-13 -53L4 -47L32 -52L43 -19L29 -27Q-4 -18 -25 -29Z" fill="#88877f"/>',
+   }[id] || ""
+ }<g stroke-width="3">${eyes[i]}
+ ${hero ? "" : '<path d="M-14 1v5M23 1v5" stroke-width="5"/>'}
+ <path d="M-30 19h7M24 19h6" stroke="#f49375" stroke-width="5"/>
+ ${['<ellipse cx="4" cy="25" rx="7" ry="5" fill="#9e4944"/>', '<path d="M-5 24Q4 19 10 24" fill="none"/>', '<path d="M2 20Q-7 13 -17 28L0 26 3 23 6 26 21 28Q11 14 2 20" fill="#eee"/>', '<path d="M-12 20L14 24Q-6 41 -12 20Z" fill="white"/>'][i]}
+ </g></g>
+ <g class="panic"><path fill="#ffcd9e" stroke="none" d="M-34 -8H34V22Q0 51 -34 22Z"/><path d="M-31 -5L-10 3 -29 10M29 -5L10 3 29 10" stroke-width="5" fill="none"/><ellipse cy="22" rx="12" ry="10" fill="#b42c29"/><path fill="#a7edff" d="M46 -38Q25 -8 46 -10Q61 -12 46 -38Z"/></g>
+ <g id="tag${id}" transform="rotate(${flip * -4})"><rect x="-50" y="59" width="100" height="34" rx="6" fill="${hero ? "#ffcd39" : "#fff8df"}"/>
+ <text text-anchor="middle" y="83" font-size="${hero ? 19 : 23}">${hero ? "我·本质哥" : offer ? offer + "万" : "—"}</text>
+ <g class="check"><circle cx="43" cy="63" r="13" fill="#07845d"/><path d="M36 63l5 5 9 -11" stroke="white" fill="none"/></g></g>
+ <g class="call" transform="translate(${flip * -54} -28) rotate(${i === 2 ? 18 : -18})"><path fill="#ffdf36" d="M-9 -19H9L5 7H-5Z"/><circle cy="17" r="5" fill="#ffdf36"/></g>
+ </g></g>`;
+}
+function robot(n) {
+  if ($("bot").dataset.level === String(n)) return;
+  $("bot").dataset.level = n;
+  const light = n ? "#67ffd2" : "#7a8588";
+  $("bot").innerHTML =
+    `<ellipse rx="48" ry="11" fill="#134938" stroke="none"/><g class="${n === 3 ? "walk" : ""}"><g transform="translate(0 ${n < 2 ? -6 : -25})">
+ <g fill="#dae4dc"><path class="leg" d="${n < 2 ? "M-17 -9H-5V4H-31V-6Z" : "M-17 -5H-5V24H-24V16L-17 14Z"}"/><path class="leg" d="${n < 2 ? "M17 -9H5V4H31V-6Z" : "M17 -5H5V24H24V16L17 14Z"}"/></g>
+ <g fill="#fffbee"><rect x="-30" y="-25" width="60" height="17" rx="6"/><rect x="-20" y="-32" width="40" height="31" rx="5"/><path d="M0 -62V-72"/><circle cy="-72" r="5" fill="${n ? "#ff4c22" : "#adb5b4"}"/><rect x="-29" y="-62" width="58" height="36" rx="10"/></g>
+ <rect x="-23" y="-55" width="46" height="22" rx="8" fill="#20323a"/><path stroke="${light}" d="M-10 -47v6M10 -47v6" stroke-width="6"/>
+ <path d="M-10 -17H10" stroke-width="6"/><path d="M-9 -17H${-9 + 6 * n}" stroke="${light}"/><path fill="#e3b875" stroke-width="1.5" d="M12 -64L26 -54 20 -48 6 -59Z"/></g></g>`;
+}
+let audio,
+  muted = !!prefs.muted;
+$("sound").setAttribute("aria-pressed", muted);
+function play(notes) {
+  if (muted || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    audio.resume();
+    notes.forEach(([a, b, t, d], i) => {
+      const osc = audio.createOscillator(),
+        vol = audio.createGain(),
+        s = audio.currentTime + t;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(a, s);
+      osc.frequency.exponentialRampToValueAtTime(b, s + d);
+      vol.gain.setValueAtTime(0.001, s);
+      vol.gain.linearRampToValueAtTime(0.26, s + 0.012);
+      vol.gain.exponentialRampToValueAtTime(0.001, s + d);
+      osc.connect(vol).connect(audio.destination);
+      osc.start(s);
+      osc.stop(s + d);
+    });
+  } catch {}
+}
+$("sound").onclick = () => {
+  muted = !muted;
+  persist();
+  $("sound").setAttribute("aria-pressed", muted);
+  if (muted) (audio?.close(), (audio = null));
+  else play([[650, 900, 0, 0.15]]);
+};
+const positions = [
+  [59, 180],
+  [118, 98],
+  [225, 98],
+  [334, 98],
+  [441, 98],
+  [501, 180],
+  [453, 266],
+  [199, 290],
+  [94, 266],
+  [326, 280],
+];
+const colors = [
+  "#3470ab",
+  "#e76044",
+  "#9867ac",
+  "#398973",
+  "#e59836",
+  "#7053a1",
+  "#dc6688",
+  "#5a8da6",
+  "#826453",
+  "#ffbd22",
+];
+
+// 造型只读取操作记录，不改变资金、产品或票数。
+function heroView() {
+  const score = game.history.filter((h) => h.action === "kick" || h.action === "pitch").length;
+  const rank = game.ending === 4 ? 4 : [1, 3, 5, 7].filter((x) => score >= x).length;
+  if ($("star")?.dataset.rank === String(rank)) return;
+  const suit = rank >= 2,
+    dj = rank === 4;
+  const title = ["我·本质哥", "本质哥", "估值专家", "首席说客", "创投圈嘉豪"][rank];
+  $("seat9").innerHTML =
+    `<g id="star" data-rank="${rank}" class="${dj ? "dj " : ""}${rank ? "up" : ""}" stroke-width="4">
+ <rect x="-58" y="0" width="116" height="85" rx="19" fill="#96482d"/>
+ <g class="starBody">
+ <path fill="${suit ? "#263047" : "#ffbd22"}" d="M-55 80Q-51 26 -13 23H13Q51 26 55 80Z"/>
+ ${suit ? '<path fill="#fffdf4" d="M-23 23L0 77 23 23"/><path fill="#f23a26" d="M-6 37L0 48 -6 65 0 76 6 65 0 48 6 37"/><path d="M-24 30L-34 46 -20 46 -27 53 -7 69M24 30L34 46 20 46 27 53 7 69" fill="#465579"/>' : '<path fill="#ffa628" d="M0 54Q-65 41 -36 20L36 20Q65 41 0 54Z"/><path stroke="white" d="M-10 52v15M10 52v15"/><path stroke="#47465c" stroke-width="9" d="M-32 41l5 26M32 41l-5 26"/>'}
+ <rect x="-42" y="-43" width="84" height="82" rx="35" fill="#ffd4a5"/>
+ <path fill="#272427" d="M-40 7L-53 -24 -42 -21 -54 -46 -27 -35 -34 -55 -12 -44 5 -65 11 -49 41 -56 32 -43 54 -31 44 -16 49 -11 38 5 31 -17 15 -12 21 -25 -9 -15 -5 -27 -31 -14Z"/>
+ <path d="M-33 -33l16 5 -6 -12M15 -35l14 -8" stroke="#56505a" fill="none"/>
+ <path d="M-32 18h7M24 18h7" stroke="#f69c78" stroke-width="5"/>
+ <path d="M-14 23L13 19Q6 39 -14 23Z" fill="white" stroke-width="3"/>
+ <g class="specs">${rank ? '<path fill="url(#lens)" d="M-44 -10H-4L-6 10Q-21 25 -38 10ZM4 -10H44L38 10Q21 25 6 10ZM-4 -4H4"/><path stroke="white" stroke-width="3" d="M-23 -5L-32 4M-14 -5L-26 8M26 -5L16 6"/>' : '<g fill="#fffef6"><circle cx="-20" cy="2" r="17"/><circle cx="20" cy="2" r="17"/></g><path d="M-3 1H3M-18 0V5M18 0V5"/>'}</g>
+ ${rank >= 3 ? '<g class="headset"><path d="M-49 -4C-59 -79 59 -79 49 -4" stroke-width="9" fill="none"/><rect x="-56" y="-14" width="17" height="36" rx="7" fill="#ffc02d"/><rect x="39" y="-14" width="17" height="36" rx="7" fill="#ffc02d"/><path d="M48 18Q45 31 23 29" fill="none"/></g>' : ""}
+ </g>
+ ${dj ? '<g fill="#ffdf42"><path d="M-64 -44l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M62 -30v-22l15 -4v20" fill="none"/><circle cx="57" cy="-30" r="6"/><circle cx="72" cy="-36" r="6"/></g><g fill="#79eadb55" stroke="#6cffed" stroke-width="2" stroke-dasharray="6 3"><ellipse cx="-35" cy="60" rx="30" ry="9"/><ellipse cx="35" cy="60" rx="30" ry="9"/></g>' : ""}
+ <g fill="#ffcd9e"><g class="handL"><ellipse cx="-40" cy="53" rx="14" ry="11"/><path d="M-43 48l-2 5M-36 48l-2 5" stroke-width="2"/></g>
+ <g class="handR"><path d="M30 59Q23 50 32 45L33 36Q37 31 41 37V44Q57 45 52 58Z"/></g></g>
+ <rect id="heroTitle" x="-59" y="65" width="118" height="31" rx="5" fill="#ffcd39"/>
+ <text y="88" font-size="20" text-anchor="middle">${title}</text></g>`;
+}
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function motion() {
+  document.documentElement.classList.toggle("reduce", reduced);
+  $("motion").setAttribute("aria-pressed", reduced);
+  $("motion").textContent = reduced ? "恢复动效" : "减少动效";
+}
+$("motion").onclick = () => {
+  reduced = !reduced;
+  motion();
+};
+motion();
+function payment(seat) {
+  if (reduced) return;
+  const from = seat.getBoundingClientRect(),
+    to = $("cash").getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const bill = document.createElement("span"),
+      x = from.left + from.width / 2,
+      y = from.top + from.height * 0.65;
+    bill.textContent = "¥";
+    bill.className = "note";
+    bill.style.cssText = `left:${x - 23}px;top:${y - 15}px;--bend:${i * 16 - 29}px;--x:${to.left + to.width / 2 - x}px;--y:${to.top + to.height / 2 - y}px;animation-delay:${i * 0.055}s`;
+    document.body.append(bill);
+    later(700, () => bill.remove());
+  }
+}
+function eject(i) {
+  const [x, y] = positions[i];
+  $("empty").insertAdjacentHTML(
+    "beforeend",
+    `<g transform="translate(${x} ${y + 34})" opacity=".8"><ellipse rx="34" ry="13" fill="#44291444" stroke="#fff5d2" stroke-width="2" stroke-dasharray="5 5"/><path stroke="#fff5d2" d="M-9 -5L9 5M-9 5L9 -5"/></g>`,
+  );
+  later(190, () => {
+    $("burst").hidden = false;
+    $("room").classList.add("shake");
+  });
+  later(670, () => {
+    $("burst").hidden = true;
+  });
+}
+const symbols = {
+  kick: "M3 5l10 7-10 7M12 5l10 7-10 7",
+  take: "M6 3l6 8 6-8M6 11h12M6 16h12M12 11v10",
+  pitch: "M2 18l7-8 5 4 8-10M14 4h8v8",
+  task: "M2 4h20v16H2zM3 6l9 7 9-7",
+  fix: "M14 3l-4 4 1 5-8 7 3 3 8-8 5 1 3-4-5 1-3-4 3-5z",
+  demo: "M6 3l15 9-15 9z",
+  audit: "M4 2h16v20H4zM8 7h8M8 12h8M8 17h4",
+  keep: "M3 12l6 6 12-13",
+};
+
+// --- interaction.js ---
+function hud() {
+  heroView();
+  const r = report();
+  $("rate").textContent = r.rate + "%";
+  $("votes").textContent = r.votes;
+  $("cash").textContent = money(r.cash);
+  $("progress").textContent = r.product;
+  $("value").textContent = game.value / 10000 + " 亿";
+  $("value").setAttribute("font-size", game.value >= 1e8 ? 19 : 22);
+  robot(game.level);
+}
+function pointAt(who) {
+  const idx = game.people.findIndex((p) => who.includes(p.name));
+  const x = who.includes("阿姨") ? 395 : positions[idx < 0 ? 9 : idx][0];
+  const pos = new DOMPoint(x, 0).matrixTransform($("room").getScreenCTM());
+  const box = $("choices").getBoundingClientRect();
+  document
+    .querySelector(".talk")
+    .style.setProperty("--tail", Math.min(box.width - 38, Math.max(17, pos.x - box.left - 10)) + "px");
+}
+function say(
+  who,
+  line,
+  detail = "",
+  turn = acts[Math.floor(game.index / 3)] + " · " + (game.index + 1) + "/9",
+) {
+  pointAt(who);
+  $("who").textContent = who;
+  $("line").textContent = line;
+  $("turn").textContent = turn;
+  $("detail").textContent = detail;
+}
+function buttons(actions) {
+  const area = $("choices");
+  area.replaceChildren();
+  for (const a of actions) {
+    const b = document.createElement("button");
+    b.id = a.type;
+    b.className = a.type + (a.label.length > 8 ? " long" : "");
+    b.textContent = a.label;
+    if (symbols[a.type])
+      b.insertAdjacentHTML(
+        "afterbegin",
+        `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${symbols[a.type]}"/></svg>`,
+      );
+    b.onclick = () => {
+      if (game.busy || !b.isConnected) return;
+      game.busy = true;
+      for (const el of area.children) el.disabled = true;
+      if (a.run) {
+        game.protectUntil = performance.now() + 370;
+        a.run();
+      } else decide(a);
+    };
+    if (performance.now() < game.protectUntil) {
+      b.disabled = true;
+      later(380, () => (b.disabled = false));
+    }
+    area.append(b);
+  }
+  game.busy = false;
+}
+function later(ms, run) {
+  const g = game;
+  setTimeout(() => {
+    if (game === g) run();
+  }, ms);
+}
+function advance(label, run) {
+  buttons([{ type: "next", label: label + "  ›", run }]);
+}
+
+// --- game.js ---
+function ask() {
+  const i = game.index,
+    p = game.people[i],
+    [key, n, ...keys] = scene(i);
+  p.offer = n;
+  $("tag" + i).querySelector("text").textContent = n ? n + "万" : "—";
+  const seat = $("seat" + i);
+  seat.parentNode.append(seat);
+  seat.setAttribute("class", "active");
+  const line = ((discovered.size && encore[key]) || lines[key]).replace("{n}", n);
+  say(p.name, line, n ? "当前报价 " + money(n) + " · 不认同千亿估值" : "暂无报价");
+  buttons([
+    ...keys.map((k) => option(k, n)),
+    { type: "kick", label: i === 4 ? "整个行业下桌" : "你，下桌！" },
+  ]);
+  $("tray").style.display = "";
+  $("tray").setAttribute("tabindex", "0");
+}
+function start() {
+  const restarting = !!game;
+  $("card").close();
+  $("poster").removeAttribute("src");
+  $("poster").alt = "个人创业战报";
+  $("found").textContent = "";
+  $("room").classList.remove("exitBot", "rejected", "rave");
+  $("extras").replaceChildren();
+  $("choices").replaceChildren();
+  reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  motion();
+  $("empty").replaceChildren();
+  $("burst").hidden = true;
+  document.querySelectorAll(".note").forEach((n) => n.remove());
+  if (audio) {
+    audio.close();
+    audio = null;
+  }
+  delete $("bot").dataset.level;
+  $("bot").classList.remove("power");
+  resetStage();
+  game = {
+    people: positions.map(([x, y], i) => ({
+      x,
+      y,
+      color: colors[i],
+      offer: guests[i]?.offer || 0,
+      name: guests[i]?.name || "本质哥",
+      present: true,
+      support: i === 9,
+    })),
+    index: 0,
+    history: [],
+    cash: 0,
+    lost: 0,
+    level: 0,
+    value: 10000000,
+    confidence: 0,
+    tasks: [],
+    referral: false,
+    repaired: false,
+  };
+  $("front").innerHTML =
+    game.people
+      .slice(0, 9)
+      .map((p, i) => person(i, p))
+      .join("") + '<g id="seat9" transform="translate(326 277) scale(.88)"></g>';
+  $("confetti").replaceChildren();
+  $("flash").hidden = true;
+  $("room").classList.remove("shake");
+  for (const id of ["rate", "cash", "progress", "votes"]) $(id).classList.remove("pop");
+  if (restarting) game.protectUntil = performance.now() + 330;
+  $("reset").hidden = false;
+  hud();
+  ask();
+}
+function flash(html, style = "") {
+  $("flash").innerHTML = html;
+  $("flash").className = style;
+  $("flash").hidden = false;
+}
+function settle(a) {
+  const g = game,
+    p = g.people[g.index],
+    amount = p.offer;
+  if (a.type === "take") {
+    g.cash += amount;
+    g.level = a.demo ? 3 : Math.max(1, g.level);
+  } else if (a.type === "kick") p.present = false;
+  else if (a.type === "fix") {
+    g.repaired = true;
+    g.level = 2;
+  } else if (a.type === "demo" && g.repaired) g.level = 3;
+  else if (a.type === "task") g.tasks.push({ key: a.key, from: g.index, due: g.index + 1 });
+  else if (a.type === "pitch") {
+    g.lift = lifts[Math.min(g.confidence++, lifts.length - 1)];
+    g.value += g.lift * 10000;
+    if (a.yes) p.support = true;
+  }
+  if (a.type !== "take") g.lost += amount;
+  p.offer = 0;
+  g.history.push({ label: a.label, key: a.key, index: g.index, action: a.type, amount, ...report() });
+  return amount;
+}
+function decide(a) {
+  const g = game,
+    i = g.index,
+    p = g.people[i],
+    seat = $("seat" + i),
+    before = report(),
+    amount = settle(a),
+    r = report();
+  $("tray").style.display = "none";
+  $("tray").setAttribute("tabindex", "-1");
+  if (i === 4 && a.type === "kick") industry();
+  const kick = a.type === "kick",
+    paid = a.type === "take",
+    fan = i === 6 && a.yes;
+  seat.setAttribute("class", kick ? "flying" : fan ? "active" : "");
+  const delta = before.votes + " → " + r.votes + "（" + r.rate + "%）";
+  const loss = amount && !paid ? "放弃 " + money(amount) + " · " : "";
+  let info = "",
+    effect = "";
+  if (kick) {
+    info = loss + "赞成 " + delta;
+    eject(i);
+    effect = amount
+      ? "<s>" + money(amount) + "</s><strong>作废</strong>"
+      : p.support
+        ? "赞成票 −1"
+        : "下桌！";
+    play([
+      [220, 88, 0, 0.16],
+      [90, 37, 0.2, 0.23],
+      [340, 1640, 0.21, 0.27],
+      [170, 51, 0.49, 0.13],
+      [930, 710, 0.51, 0.08],
+      [670, 1010, 0.61, 0.12],
+    ]);
+  } else {
+    const tag = $("tag" + i);
+    tag.querySelector("text").textContent = paid
+      ? "已到账"
+      : p.support
+        ? "赞成"
+        : a.type === "task"
+          ? "待回信"
+          : "反对";
+    tag.querySelector("rect").setAttribute("fill", paid ? "#99eabd" : p.support ? "#ffce39" : "#fff8df");
+    if (paid) {
+      info = "到账 +" + money(amount) + " · " + r.product;
+      effect = "到账 +" + money(amount);
+    }
+    if (a.type === "pitch") {
+      info = loss + "估值 +" + g.lift + " 亿 · 自信 +1" + (a.yes ? " · 赞成 +1" : "");
+      effect = a.yes ? "赞成 +1" : "估值 +" + g.lift + " 亿";
+    }
+    if (a.type === "task") {
+      info = loss + "第 " + (i + 2) + " 轮结束后回信";
+      effect = "任务已发出";
+    }
+    if (["fix", "demo"].includes(a.type)) {
+      info = "样机 · " + r.product;
+      effect = r.product;
+    }
+    if (a.type === "keep") info = "保留赞成票 · " + r.votes;
+    if (paid) payment(seat);
+    play(
+      paid
+        ? [
+            [460, 820, 0, 0.13],
+            [650, 950, 0.17, 0.16],
+            [988, 988, 0.42, 0.21],
+            [1318, 1318, 0.51, 0.32],
+          ]
+        : a.type === "fix"
+          ? [
+              [260, 150, 0, 0.1],
+              [400, 220, 0.12, 0.1],
+              [720, 920, 0.24, 0.2],
+            ]
+          : a.type === "pitch"
+            ? [
+                [392, 523, 0, 0.15],
+                [659, 784, 0.13, 0.19],
+              ]
+            : [[420, 680, 0, 0.2]],
+    );
+  }
+  if (a.type === "audit") info = "实际到账 " + money(g.cash) + " · 未计入估值";
+  say("本质哥 · 我", kick ? (p.support ? "等一下，刚才那票是你投的？" : exits[i]) : a.line, info);
+  later(kick || paid ? 490 : 240, () => {
+    hud();
+    const target = $(paid ? "cash" : before.votes !== r.votes ? "rate" : "progress");
+    if (kick) $("star").classList.add("adjust");
+    if (before.product !== r.product) $("bot").classList.add("power");
+    if (kick || paid || a.yes || before.product !== r.product) target.classList.add("pop");
+    if (kick || a.yes) $("votes").classList.add("pop");
+    if (effect) flash(effect, paid ? "paid" : kick && amount ? "void" : "");
+    later(850, () => {
+      $("flash").hidden = true;
+      target.classList.remove("pop");
+      $("votes").classList.remove("pop");
+      $("room").classList.remove("shake");
+      $("star").classList.remove("adjust");
+      $("bot").classList.remove("power");
+      if (kick) seat.remove();
+      if (retorts[a.key]) {
+        say(p.name, retorts[a.key].split("：").slice(1).join("："), info);
+      }
+      if (i === 6 && a.key === "demo")
+        say(p.name, (g.level === 3 ? "走得好！" : "停得好！") + "我刚才就是这个意思。", info);
+      if (fan) {
+        say(p.name, "我支持千亿估值，能给我一张签名照吗？", "已改投赞成 · " + r.votes + " · 本轮追问");
+        buttons([option("keep"), { type: "kick", label: "你把我当网红？下桌！" }]);
+        return;
+      }
+      if (kick && !p.support) complete();
+      else
+        advance(g.tasks.some((t) => t.due === i) ? "查看回信" : i === 8 ? "表决结果" : "下一位", complete);
+    });
+  });
+}
+function deliver(g, t) {
+  t.message = replies[t.key](g);
+  if (t.key === "intro" && g.level === 3) g.referral = true;
+}
+function complete() {
+  const g = game,
+    t = g.tasks.find((t) => t.due === g.index && !t.message);
+  if (!t) return proceed();
+  deliver(g, t);
+  $("tag" + t.from).querySelector("text").textContent = "已回复";
+  say("回信 · " + guests[t.from].name, t.message, "来自第 " + (t.from + 1) + " 轮的任务");
+  play([
+    [780, 780, 0, 0.1],
+    [1050, 1050, 0.1, 0.18],
+  ]);
+  if (t.key === "boss") {
+    buttons([
+      {
+        type: "pitch",
+        label: "那你人脉到头了",
+        run: () => {
+          g.snub = true;
+          say("本质哥 · 我", "那你人脉到头了。", "对方撤回了一张名片");
+          advance("下一位", proceed);
+        },
+      },
+      { type: "next", label: "久仰，下一位", run: proceed },
+    ]);
+    return;
+  }
+  advance(g.index === 8 ? "表决结果" : "下一位", proceed);
+}
+function proceed() {
+  if (game.index === 8) finish(report());
+  else {
+    game.index++;
+    ask();
+  }
+}
+
+// --- endings.js ---
+// 从高到低只结算一次。金额单位为万元。
+function endingOf(g, r) {
+  if (r.count === 1) return 0;
+  if (g.level === 3 && g.cash > 0) return 1;
+  if (g.level < 3 && g.tasks.length >= 2) return 2;
+  if (g.level < 3 && g.value > 1e8) return 3;
+  return 4;
+}
+const endings = [
+  ["全票通过", "本次参会 1 人。掌声也是本人鼓的。", "#ffd13c", "一致通过"],
+  ["不够本质", "你居然真的在创业。", "#68e0b2", "样机出走"],
+  ["你也下桌", "新群叫“正常创业交流”。没拉你。", "#85caff", "未被邀请"],
+  ["万亿独角兽", "核心技术是修改 PPT 数字。", "#ff9f77", "估值自填"],
+  ["创投圈嘉豪", "最后还在发光的，是投影仪。", "#c3a1ff", "全场静音"],
+];
+function highlight(g) {
+  const labels = g.history.map((h) => h.label);
+  if (g.snub) labels.push("那你人脉到头了");
+  const ranked = [
+    "你把我当网红？下桌！",
+    "整个行业下桌",
+    "那你人脉到头了",
+    "让东门过来",
+    "横轴改成年",
+    "先给它加愿景",
+    "钱不够本质",
+    "本质是我",
+    "发布抢先体验",
+    "识货，留下",
+    "你，下桌！",
+    "借动作捕捉",
+    "限时拉合伙人",
+    "限时拉老板",
+    "三分钟拉老板",
+    "一分钟拉老板",
+    "播放 PPT",
+    "再走两步",
+    "先装膝盖",
+  ];
+  return ranked.find((k) => labels.includes(k)) || labels[0];
+}
+function computers() {
+  let j = 0;
+  game.people.slice(0, 9).forEach((p, i) => {
+    if (!p.present) return;
+    later(190 * j++, () => {
+      $("seat" + i).insertAdjacentHTML(
+        "beforeend",
+        '<g transform="translate(0 76)"><path class="lid" fill="#475674" d="M-43 0L-50 -49H50L43 0Z"/><path stroke="#171415" stroke-width="9" d="M-50 0H50"/></g>',
+      );
+      play([[180, 54, 0, 0.13]]);
+    });
+  });
+}
+function finish(r) {
+  const g = game,
+    id = (g.ending = endingOf(g, r)),
+    [title, joke, accent] = endings[id];
+  $("choices").replaceChildren();
+  $("reset").hidden = true;
+  $("flash").style.setProperty("--accent", accent);
+  heroView();
+  const fresh = !discovered.has(id);
+  function reveal() {
+    discovered.add(id);
+    persist();
+    say(
+      title,
+      id === 0 ? "本次参会 1 人，到账 0 元。" : joke,
+      (id === 0 ? "" : "到账 " + money(r.cash) + " · ") +
+        "放弃报价 " +
+        money(r.lost) +
+        " · 赞成 " +
+        r.votes,
+      (fresh ? "新结局" : "已发现") + " · " + discovered.size + "/5",
+    );
+    buttons([
+      { type: "again", label: "再开一桌", run: start },
+      {
+        type: "saveReport",
+        label: "查看战报",
+        run: () => {
+          $("card").showModal();
+          $("card").scrollTop = 0;
+          game.busy = false;
+          for (const b of $("choices").children) b.disabled = false;
+        },
+      },
+    ]);
+  }
+  if (id === 0) {
+    $("detail").textContent = "";
+    flash("全票通过！", "win");
+    $("who").textContent = "千亿估值表决";
+    $("line").textContent = "全场起立，掌声送给每一位支持者！";
+    $("turn").textContent = "一致赞成";
+    play([523, 659, 784, 1047, 784, 1047].map((f, i) => [f, f, i * 0.14, 0.38]));
+    for (let i = 0; i < 88; i++) {
+      const bit = document.createElement("i");
+      bit.style.cssText =
+        "left:" +
+        Math.random() * 100 +
+        "%;background:" +
+        ["#f54", "#ffd634", "#56ece9", "#ff92bc", "#fff"][i % 5] +
+        ";animation-delay:" +
+        Math.random() * 0.8 +
+        "s;--drift:" +
+        (Math.random() - 0.5) * 210 +
+        "px";
+      $("confetti").append(bit);
+    }
+
+    later(1550, reveal);
+  } else if (id === 1) {
+    flash("游戏失败！");
+    say("本质资格审查", "检测到实际收入和可交付产品。", "正在复核…", "终局");
+    play([
+      [370, 196, 0, 0.46],
+      [196, 110, 0.32, 0.48],
+    ]);
+    later(1000, () => {
+      $("flash").hidden = true;
+      $("room").classList.add("exitBot");
+      say("小王", "老板，它自己下班了。", "样机已交付", "复核完成");
+      play([
+        [440, 660, 0, 0.15],
+        [554, 830, 0.31, 0.15],
+        [659, 990, 0.64, 0.18],
+        [880, 1320, 1, 0.33],
+      ]);
+    });
+    later(2650, () => {
+      flash("不够本质<small>你居然真的在创业</small>", "finale");
+      reveal();
+    });
+  } else if (id === 2) {
+    say("群聊通知", "大家换了个地方，继续讨论你的项目。", "正在同步群成员…", "终局");
+    flash("正常创业交流<small>已创建群聊</small>", "chat");
+    play([
+      [880, 880, 0, 0.12],
+      [1100, 1100, 0.12, 0.21],
+    ]);
+    later(1100, () => {
+      $("room").classList.add("rejected");
+      flash("正常创业交流<small>你不在此群聊中</small>", "chat");
+      play([[570, 70, 0, 0.66]]);
+    });
+    later(2100, reveal);
+  } else if (id === 3) {
+    flash("万亿独角兽！", "finale");
+    say("资产盘点", "自我估值 " + g.value / 10000 + " 亿。现在清点固定资产。", "", "终局");
+    play([
+      [390, 780, 0, 0.25],
+      [780, 1560, 0.18, 0.4],
+    ]);
+    later(1300, () => {
+      flash("固定资产清单<small>笔记本电脑　× 1</small>", "sheet");
+      play([[170, 50, 0, 0.21]]);
+      reveal();
+    });
+  } else {
+    $("room").classList.add("rave");
+    say("本质哥 · 我", "投影老师，别关！下一首还是我的商业计划书。", "", "终局");
+    computers();
+    play(
+      Array.from({ length: 12 }, (_, i) =>
+        i % 2 ? [650, 120, i * 0.19, 0.09] : [145, 47, i * 0.19, 0.25],
+      ),
+    );
+    later(2100, () => {
+      flash("创投圈嘉豪", "finale");
+      reveal();
+    });
+  }
+  $("found").textContent = title + " · 个人创业战报";
+  $("help").textContent = "可长按图片保存，或点击保存战报下载 PNG";
+  $("save").disabled = true;
+  const art = makePoster(g, r);
+  $("poster").alt =
+    title +
+    " · 到账 " +
+    money(r.cash) +
+    " · 放弃 " +
+    money(r.lost) +
+    " · 赞成 " +
+    r.votes +
+    " · 下桌 " +
+    (10 - r.count) +
+    " 人 · " +
+    r.product +
+    " · " +
+    highlight(g);
+  $("poster").src = art;
+  exportPNG(art, g);
+}
+
+// --- poster.js ---
+// 海报有自己的画布，只使用本局造型和记录，不截取游戏界面。
+function makePoster(g, r) {
+  const id = g.ending,
+    [title, joke, accent, stamp] = endings[id],
+    ink = "#211d1b";
+  const star = $("star").cloneNode(true);
+  star.querySelector("text").remove();
+  star.querySelector("#heroTitle").remove();
+  if (id === 2) {
+    star
+      .querySelector(".starBody")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<path d="M-14 23L13 19Q6 39 -14 23Z" stroke="#ffd4a5" stroke-width="5" fill="#ffd4a5"/><path d="M-10 27Q0 14 11 27" fill="none"/><path d="M28 8V29M-28 8V29" stroke="#69d8ff" stroke-width="6"/>',
+      );
+  }
+  const rays = Array.from(
+    { length: 26 },
+    (_, i) =>
+      `<path transform="rotate(${(i * 360) / 26} 265 330)" d="M265 330L235 -140H296Z" fill="#fff" opacity=".26"/>`,
+  ).join("");
+  const label = (x, y, t, size, fill = ink, align = "middle") =>
+    `<text x="${x}" y="${y}" fill="${fill}" text-anchor="${align}" font-size="${size}" stroke="none">${t}</text>`;
+  const trophy = [
+    '<path d="M-28 1L-46 -25 -16 -18 0 -39 16 -18 46 -25 28 1Z" fill="#ffd03e"/><path stroke="#fff7d6" d="M-13 -10h25"/>',
+    '<path d="M-23 0V-44L18 -31 -23 -17" fill="#f34b29"/>',
+    '<path fill="#fff9ed" d="M-52 -36H51V4H-22L-38 17V4H-52Z"/>' + label(0, -8, "申请入群", 19),
+    '<path d="M-21 1L-8 -51 12 1Z" fill="#fff9de"/><path d="M-14 -25l17 6M-17 -13L7 -6"/>',
+    '<path fill="#f9ef67" d="M-30 0V-42L15 -53V-8H5V-36L-20 -30V2Z"/><ellipse cx="-34" rx="14" ry="10"/><ellipse cx="2" cy="-8" rx="14" ry="10"/>',
+  ][id];
+  const prop = [
+    '<circle r="51" fill="#fff8dd"/>' + label(0, 9, "1 / 1", 35) + label(0, 32, "赞成", 15),
+    '<g transform="translate(0 48) scale(1.1)">' + $("bot").innerHTML + "</g>",
+    '<rect x="-37" y="-57" width="74" height="115" rx="11" fill="#293444"/><rect x="-30" y="-43" width="60" height="83" fill="#e0f5dc"/>' +
+      label(0, -6, "群聊", 20) +
+      label(0, 23, "×", 32, "#df391e"),
+    '<path fill="#fff9ee" d="M-48 27V-39H48V27L63 41H-63Z"/><path fill="none" stroke="#d33" stroke-width="6" d="M-35 13L-5 -11 5 0 35 -26M20 -26H35V-11"/>',
+    '<circle r="52" fill="#312835"/><circle r="39" fill="none" stroke="#736980"/><circle r="24" fill="#ff6646"/><circle r="6" fill="#fff"/>',
+  ][id];
+  const metrics = [
+    ["实际到账", money(r.cash), "#047455"],
+    ["放弃报价", money(r.lost), "#cd3225"],
+    ["最终赞成票", r.votes + " · " + r.rate + "%"],
+    ["踢走人数", 10 - r.count + " 人"],
+    ["产品进度", r.product],
+    ["自我估值", g.value / 10000 + " 亿"],
+  ];
+  const rows = metrics
+    .map(([k, v, c], i) => {
+      const x = 149 + 242 * (i % 2),
+        y = 463 + 76 * Math.floor(i / 2);
+      return label(x, y, k, 17, "#78674f") + label(x, y + 34, v, 28, c);
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1620" viewBox="0 0 540 810" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-weight="bold" stroke-linejoin="round" stroke-linecap="round">
+ <defs>${$("lens").outerHTML}<clipPath id="box"><rect x="16" y="16" width="508" height="400" rx="13"/></clipPath><pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".95" fill="#4b2908" opacity=".17"/></pattern></defs>
+ <rect width="540" height="810" fill="#fff8e4"/>
+ <g clip-path="url(#box)"><rect width="540" height="430" fill="${accent}"/>${rays}<rect width="540" height="430" fill="url(#grain)"/>
+ <g stroke="${ink}" stroke-width="4">
+ <g transform="translate(265 297) scale(1.38)">${star.outerHTML}</g>
+ <g transform="translate(263 211) rotate(-9)">${trophy}</g>
+ <g transform="translate(440 284) rotate(12)">${prop}</g>
+ <g transform="translate(94 275) rotate(-13)" stroke="#be291d"><rect x="-59" y="-24" width="118" height="48" fill="#fff8e4"/><rect x="-54" y="-19" width="108" height="38" fill="none" stroke-width="1.5"/>${label(0, 9, stamp, 23, "#be291d")}</g>
+ <path d="M0 372Q261 335 540 372V435H0Z" fill="#193f36"/>
+ </g></g>
+ <rect x="16" y="16" width="508" height="778" rx="13" stroke="${ink}" stroke-width="5" fill="none"/>
+ ${label(40, 53, "谁配上桌？", 23, ink, "start")}${label(496, 52, "个人创业战报  /  0" + (id + 1), 17, ink, "end")}
+ <path d="M40 67H500" stroke="${ink}" stroke-width="2"/>
+ <g transform="rotate(-3 270 122) skewX(-5)"><text x="282" y="142" text-anchor="middle" font-size="66" stroke="#fff8df" stroke-width="10">${title}</text><text x="282" y="142" text-anchor="middle" font-size="66" stroke="${ink}" fill="${ink}" stroke-width="2">${title}</text></g>
+ ${label(270, 395, joke, 22, "#fff9dc")}
+ <path d="M270 438V656M50 513H490M50 589H490" fill="none" stroke="#b4a58d" stroke-width="2" stroke-dasharray="5 6"/>
+ ${rows}
+ <rect x="36" y="675" width="468" height="99" rx="9" fill="${accent}" stroke="${ink}" stroke-width="3"/>
+ ${label(270, 706, "本局名场面  /  我的选择", 17)}${label(270, 752, "「" + highlight(g) + "」", 31)}
+ </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+async function exportPNG(art, g) {
+  try {
+    const img = new Image();
+    img.src = art;
+    await img.decode();
+    if (g !== game) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1620;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    $("poster").src = canvas.toDataURL("image/png");
+    $("save").disabled = false;
+  } catch {
+    if (g === game) $("help").textContent = "此浏览器无法转为 PNG，请长按上方战报保存原图。";
+  }
+}
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  if ("download" in a) {
+    a.download = "谁配上桌-" + endings[game.ending][0] + ".png";
+    a.href = $("poster").src;
+    document.body.append(a);
+    a.click();
+    a.remove();
+  }
+  $("help").textContent = "如果没有自动下载，请长按上方图片保存。";
+};
+$("closeCard").onclick = () => $("card").close();
+$("newTable").onclick = start;
+
+// --- main.js ---
+function resetStage() {
+  $("choices").style.visibility = "";
+  $("extras").replaceChildren();
+  $("desk").removeAttribute("class");
+  $("aunt").setAttribute("visibility", "hidden");
+}
+function industry() {
+  $("extras").innerHTML = Array.from(
+    { length: 5 },
+    (
+      _,
+      j,
+    ) => `<g transform="translate(${100 + j * 77} 137)"><g class="chair" style="animation-delay:${j * 35}ms">
+ <rect width="54" height="62" rx="9" fill="#995239"/><path d="M5 70v20M51 70v20" stroke-width="6"/>
+ <rect x="-5" y="54" width="65" height="17" rx="6" fill="#e8884b"/>
+ <path d="M15 29h14m-7 -7v14m18 -10v2" stroke="#ffde80" stroke-width="5"/></g></g>`,
+  ).join("");
+  later(1050, () => $("extras").replaceChildren());
+}
+function meal() {
+  if (game.busy || $("tray").style.display === "none" || game.protectUntil > performance.now()) return;
+  const savedDelay = game.protectUntil;
+  $("tray").style.display = "none";
+  $("tray").setAttribute("tabindex", "-1");
+  $("aunt").setAttribute("visibility", "visible");
+  say("闵行食堂 · 阿姨", "同学，收餐盘了。你们这桌谁说了算？", "餐盘回收处 · 不参与表决");
+  game.protectUntil = performance.now() + 350;
+  buttons([
+    {
+      type: "kick",
+      label: "我说了算。下桌！",
+      run: () => {
+        $("desk").setAttribute("class", "pushed");
+        say("闵行食堂 · 阿姨", "好嘞。桌子我就先收了。");
+        $("choices").style.visibility = "hidden";
+        play([
+          [300, 45, 0, 0.7],
+          [110, 40, 0.7, 0.2],
+        ]);
+        later(1050, () => flash("本场唯一拥有桌子的人", "owner"));
+        later(2850, () => {
+          $("flash").hidden = true;
+          $("desk").setAttribute("class", "back");
+        });
+        later(3450, () => {
+          resetStage();
+          if (savedDelay === undefined) delete game.protectUntil;
+          else game.protectUntil = savedDelay;
+          ask();
+        });
+      },
+    },
+  ]);
+}
+$("tray").onclick = meal;
+$("tray").onkeydown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    meal();
+  }
+};
+new ResizeObserver(() => {
+  const room = $("room");
+  room.classList.toggle("tall", room.clientHeight > room.clientWidth * 0.84);
+  const who = $("who").textContent;
+  if (who) pointAt(who);
+}).observe($("room"));
+$("reset").onclick = start;
+start();
+</script></html>
